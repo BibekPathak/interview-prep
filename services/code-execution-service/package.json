@@ -1,0 +1,19 @@
+{
+  "name": "code-execution-service",
+  "version": "1.0.0",
+  "description": "Secure code execution service for interview platform",
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "fastify": "^4.24.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.8.0",
+    "tsx": "^3.14.0",
+    "typescript": "^5.2.2"
+  }
+}

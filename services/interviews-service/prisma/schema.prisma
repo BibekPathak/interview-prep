@@ -1,0 +1,162 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum InterviewType {
+  technical
+  coding
+  behavioral
+  system_design
+}
+
+enum InterviewStatus {
+  scheduled
+  in_progress
+  completed
+  cancelled
+  no_show
+}
+
+enum InterviewCategory {
+  frontend
+  backend
+  web3
+  fullstack
+  mobile
+  devops
+}
+
+enum UserRole {
+  candidate
+  interviewer
+}
+
+model Interview {
+  id            String   @id @default(cuid())
+  candidateId   String
+  interviewerId String
+  startsAt      DateTime
+  durationMin   Int
+  type          InterviewType
+  category      InterviewCategory
+  status        InterviewStatus @default(scheduled)
+  meetingUrl    String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  feedback      InterviewFeedback[]
+  blogPosts     BlogPost[]
+
+  @@map("interviews")
+}
+
+model InterviewFeedback {
+  id           String   @id @default(cuid())
+  interviewId  String
+  userId       String
+  rating       Int
+  feedback     String
+  passed       Boolean? // Only for interviewer feedback
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  interview    Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+
+  @@map("interview_feedback")
+}
+
+
+model BlogPost {
+  id           String   @id @default(cuid())
+  authorId     String
+  authorRole   UserRole
+  title        String
+  content      String
+  tags         String[]
+  interviewId  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  likesCount   Int      @default(0)
+  bookmarksCount Int    @default(0)
+  // reposts removed
+
+  interview    Interview?   @relation(fields: [interviewId], references: [id], onDelete: SetNull)
+  comments     BlogComment[]
+  likes        BlogLike[]
+  bookmarks    BlogBookmark[]
+  // reposts removed
+
+  @@map("blog_posts")
+}
+
+model BlogComment {
+  id        String   @id @default(cuid())
+  postId    String
+  authorId  String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  post      BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@map("blog_comments")
+}
+
+
+model BlogLike {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  post      BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@map("blog_likes")
+}
+
+model BlogBookmark {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  post      BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@map("blog_bookmarks")
+}
+
+// model BlogRepost removed
+
+model UserProfile {
+  userId    String   @id
+  handle    String?  @unique
+  name      String?
+  bio       String?
+  avatarUrl String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("user_profiles")
+}
+
+model UserFollow {
+  id           String   @id @default(cuid())
+  followerId   String
+  followingId  String
+  createdAt    DateTime @default(now())
+
+  @@unique([followerId, followingId])
+  @@map("user_follows")
+}
+
+

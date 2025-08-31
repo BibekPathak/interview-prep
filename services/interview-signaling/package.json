@@ -1,0 +1,21 @@
+{
+  "name": "@interview-prep/interview-signaling",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "build": "tsup src/index.ts --format esm,cjs --dts --out-dir dist"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.2.1",
+    "@types/ws": "^8.5.12",
+    "tsup": "^8.0.1",
+    "tsx": "^4.16.2",
+    "typescript": "^5.5.0"
+  }
+}
